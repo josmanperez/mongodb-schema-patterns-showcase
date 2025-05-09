@@ -21,6 +21,7 @@ async function seed() {
       name: 'T-Shirt Classic',
       price: 19.99,
       category: 'Clothing',
+      schemaVersion: 1,
       attributes: [
         { key: 'size', value: 'M' },
         { key: 'color', value: 'blue' },

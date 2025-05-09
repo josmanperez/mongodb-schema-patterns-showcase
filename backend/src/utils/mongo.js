@@ -14,3 +14,5 @@ const db = client.db('ecommerce');
 export function getDb() {
   return db;
 }
+
+export { client };
