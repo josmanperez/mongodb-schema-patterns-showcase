@@ -1,27 +1,34 @@
+// backend/src/index.js
 import dotenv from 'dotenv';
 import express from 'express';
-import { MongoClient } from 'mongodb';
 import reviewsRouter from './routes/reviews.js';
+import ordersRouter from './routes/orders.js';
+import { getDb } from './utils/mongo.js';
 
 dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3001;
-const client = new MongoClient(process.env.MONGO_URI);
 
 app.use(express.json());
+
+// Montar routers de API
 app.use('/api', reviewsRouter);
+app.use('/api', ordersRouter);
 
-// Conectar una sola vez al arrancar
-await client.connect();
-const db = client.db('ecommerce');
-
-// Ruta correcta
+// Ruta para obtener todos los productos
 app.get('/api/products', async (req, res) => {
-  const products = await db.collection('products').find().toArray();
-  res.json(products);
+  try {
+    const db = getDb();
+    const products = await db.collection('products').find().toArray();
+    res.json(products);
+  } catch (err) {
+    console.error('Error fetching products:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
+// Iniciar servidor
 app.listen(port, () => {
   console.log(`Backend running on http://localhost:${port}`);
 });

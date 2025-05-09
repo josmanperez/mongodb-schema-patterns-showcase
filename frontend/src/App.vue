@@ -1,50 +1,79 @@
 <template>
-  <div>
-    <h1>Product List (Computed Pattern)</h1>
-    <ul>
-      <li v-for="p in products" :key="p._id" style="margin-bottom: 1.5em;">
-        <div>
-          <strong>{{ p.name }}</strong>
-          — ${{ p.price }}
-          <span v-if="p.averageRating !== undefined">
-            — ⭐ {{ p.averageRating }}
-          </span>
+  <div class="container">
+    <h1>Orders (Extended Reference Pattern)</h1>
+    <ul class="orders-list">
+      <li v-for="o in orders" :key="o._id" class="order-item">
+        <div class="order-header">
+          <strong>Order #{{ o.orderId }}</strong>
         </div>
-
-        <!-- Atributos dinámicos -->
-        <ul>
-          <li v-for="attr in p.attributes" :key="attr.key">
-            {{ attr.key }}: {{ attr.value }}
-          </li>
-        </ul>
-
-        <!-- Reviews -->
-        <div v-if="p.reviews && p.reviews.length">
-          <em>Reviews:</em>
-          <ul>
-            <li v-for="(r, idx) in p.reviews" :key="idx">
-              {{ r.userId }}: {{ r.rating }} / 5
-            </li>
-          </ul>
+        <div class="order-details">
+          <span class="product-name">{{ o.product.name }}</span>
+          <span class="product-price">@ ${{ o.product.price.toFixed(2) }}</span>
+          <span class="quantity">× {{ o.quantity }}</span>
         </div>
       </li>
     </ul>
+    <div v-if="error" class="error">{{ error }}</div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 
-const products = ref([])
+const orders = ref([])
+const error = ref(null)
 
 onMounted(async () => {
-  const res = await fetch('/api/products')
-  products.value = await res.json()
+  try {
+    const res = await fetch('/api/orders')
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    orders.value = await res.json()
+  } catch (err) {
+    error.value = 'Failed to load orders: ' + err.message
+  }
 })
 </script>
 
 <style>
-/* Opcional: un poco de espacio entre secciones */
-ul { list-style-type: none; padding-left: 0; }
-li > div { font-size: 1.1em; }
+.container {
+  max-width: 600px;
+  margin: 2rem auto;
+  font-family: sans-serif;
+}
+h1 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+.orders-list {
+  list-style: none;
+  padding: 0;
+}
+.order-item {
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  background: #fafafa;
+}
+.order-header {
+  margin-bottom: 0.5rem;
+}
+.order-details {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+.product-name {
+  font-weight: 500;
+}
+.product-price {
+  color: #333;
+}
+.quantity {
+  color: #555;
+}
+.error {
+  color: red;
+  margin-top: 1rem;
+}
 </style>

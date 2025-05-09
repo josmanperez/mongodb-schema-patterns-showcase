@@ -8,12 +8,14 @@ async function seed() {
   const client = new MongoClient(process.env.MONGO_URI);
   await client.connect();
   const db = client.db('ecommerce');
-  const products = db.collection('products');
+  const productsCol = db.collection('products');
+  const ordersCol   = db.collection('orders');
 
-  // Borra datos previos
-  await products.deleteMany({});
+  // 1. Limpiar colecciones
+  await productsCol.deleteMany({});
+  await ordersCol.deleteMany({});
 
-  // Inserta ejemplos con Attribute Pattern + Computed Pattern
+  // 2. Semilla de productos
   const initialProducts = [
     {
       name: 'T-Shirt Classic',
@@ -46,14 +48,39 @@ async function seed() {
     }
   ];
 
-  // Calcula averageRating antes de insertar
+  // Calcular averageRating e insertar productos
   const withAvg = initialProducts.map(p => {
     const sum = p.reviews.reduce((acc, r) => acc + r.rating, 0);
-    const avg = sum / p.reviews.length;
-    return { ...p, averageRating: Number(avg.toFixed(2)) };
+    return { 
+      ...p, 
+      averageRating: Number((sum / p.reviews.length).toFixed(2)) 
+    };
   });
 
-  await products.insertMany(withAvg);
+  const insertResult = await productsCol.insertMany(withAvg);
+  const prodIds = insertResult.insertedIds; // { '0': ObjectId(...), '1': ObjectId(...) }
+
+  // 3. Semilla de órdenes usando Extended Reference Pattern
+  await ordersCol.insertMany([
+    {
+      orderId: 1001,
+      product: {
+        id:   prodIds['0'],
+        name: withAvg[0].name,
+        price: withAvg[0].price
+      },
+      quantity: 2
+    },
+    {
+      orderId: 1002,
+      product: {
+        id:   prodIds['1'],
+        name: withAvg[1].name,
+        price: withAvg[1].price
+      },
+      quantity: 1
+    }
+  ]);
 
   console.log('✅ Seed complete');
   await client.close();
