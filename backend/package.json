@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node src/index.js",
     "seed": "node src/seed.js",
+    "seed:cart": "node src/seed_cart_catalog.js",
     "migrate": "node src/migrate_v2.js"
   },
   "dependencies": {
