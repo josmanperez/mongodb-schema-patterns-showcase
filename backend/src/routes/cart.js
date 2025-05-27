@@ -46,36 +46,85 @@ router.post('/cart', async (req, res) => {
       .json({ error: 'userId, productId and quantity required' })
   }
 
-  // 1) Obtener snapshot mínimo del producto
+  // 1) Obtener snapshot del producto
   const prod = await db
     .collection('products')
     .findOne(
       { _id: new ObjectId(productId) },
       { projection: { name: 1, price: 1 } }
     )
-
   if (!prod) {
     return res.status(404).json({ error: 'Product not found' })
   }
 
-  // 2) Construir cartItem con snapshot embebido
+  // 2) Insertar el cartItem
   const cartItem = {
     docType:         'cartItem',
     sc_id:           `${userId}/${productId}`,
     userId,
     productId:       new ObjectId(productId),
     quantity,
-    productSnapshot: {
-      id:    productId,
-      name:  prod.name,
-      price: prod.price
-    },
+    productSnapshot: { id: productId, name: prod.name, price: prod.price },
     addedAt:         new Date()
   }
+  await db.collection('cart_catalog').insertOne(cartItem)
 
-  // 3) Insertar y devolver el documento creado
-  const result = await db.collection('cart_catalog').insertOne(cartItem)
-  res.status(201).json({ _id: result.insertedId, ...cartItem })
+  // 3) Gestionar la factura existente
+  const invoicesCol = db.collection('invoices_catalog')
+
+  // Busca la factura para este usuario (suponemos sólo una)
+  let invoice = await invoicesCol.findOne({
+    docType:    'invoice',
+    customerId: userId
+  })
+
+  // Si no existe, la creamos con ID fijo
+  if (!invoice) {
+    const newId = `${userId}-I0001`
+    invoice = {
+      _id:        newId,
+      docType:    'invoice',
+      customerId: userId,
+      date:       new Date(),
+      total:      0
+    }
+    await invoicesCol.insertOne(invoice)
+  }
+
+  const invoiceId = invoice._id
+
+  // 4) Contar líneas para generar un nuevo lineItemId
+  const lineCount = await invoicesCol.countDocuments({
+    docType:   'lineItem',
+    invoiceId
+  })
+  const lineItemId = `${invoiceId}-L${String(lineCount + 1).padStart(4, '0')}`
+
+  // 5) Insertar el nuevo lineItem
+  const lineItem = {
+    _id:         lineItemId,
+    docType:     'lineItem',
+    invoiceId,
+    description: prod.name,
+    quantity,
+    unitPrice:   prod.price
+  }
+  await invoicesCol.insertOne(lineItem)
+
+  // 6) Actualizar el total de la factura
+  const addedAmount = quantity * prod.price
+  const { value: updatedInv } = await invoicesCol.findOneAndUpdate(
+    { _id: invoiceId },
+    { $inc: { total: addedAmount } },
+    { returnDocument: 'after' }
+  )
+
+  // 7) Responder con los nuevos documentos
+  res.status(201).json({
+    cartItem,
+    invoice:  updatedInv,
+    lineItem
+  })
 })
 
 export default router;

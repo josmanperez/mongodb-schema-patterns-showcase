@@ -3,6 +3,7 @@
     <nav class="nav">
       <router-link to="/">Products</router-link>
       <router-link to="/cart">My Cart</router-link>
+      <router-link to="/Invoices">Invoices</router-link>
     </nav>
     <router-view/>
   </div>

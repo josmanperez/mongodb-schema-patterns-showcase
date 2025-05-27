@@ -4,6 +4,7 @@ import express from 'express';
 import reviewsRouter from './routes/reviews.js';
 import ordersRouter from './routes/orders.js';
 import cartRouter from './routes/cart.js';
+import invoicesRouter from './routes/invoices.js';
 import { getDb } from './utils/mongo.js';
 
 dotenv.config();
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use('/api', reviewsRouter);
 app.use('/api', ordersRouter);
 app.use('/api', cartRouter);
+app.use('/api', invoicesRouter);
 
 // Ruta para obtener todos los productos
 app.get('/api/products', async (req, res) => {
