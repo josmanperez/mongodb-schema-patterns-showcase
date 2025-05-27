@@ -15,7 +15,7 @@ router.post('/products/:id/reviews', async (req, res) => {
   const newReview = { userId, rating };
 
   const result = await products.findOneAndUpdate(
-    { _id: productId },
+    { _id: productId }, // Etapa de filtro
     [
       // 1) Añade la nueva review al array
       { $set: { reviews: { $concatArrays: ['$reviews', [newReview]] } } },

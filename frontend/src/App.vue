@@ -7,7 +7,7 @@
           <strong>{{ p.name }}</strong>
           — ${{ p.price }}
           <span v-if="p.averageRating !== undefined">
-            — ⭐ {{ p.averageRating }}
+            — ⭐ {{ p.averageRating.toFixed(2) }}
           </span>
         </div>
 
