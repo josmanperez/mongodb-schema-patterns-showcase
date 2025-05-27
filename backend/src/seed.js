@@ -24,7 +24,22 @@ async function seed() {
       name: 'Coffee Mug',
       price: 9.99,
       category: 'Kitchen',
-    }
+    },
+    {
+      name: 'Wireless Headphones',
+      price: 149.99,
+      category: 'Electronics'
+    },
+    {
+      name: 'Running Sneakers',
+      price: 89.99,
+      category: 'Footwear'
+    },
+    {
+      name: 'Waterproof Backpack',
+      price: 59.99,
+      category: 'Accessories'
+    },
   ]);
 
   console.log('✅ Seed complete');
