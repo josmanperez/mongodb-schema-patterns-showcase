@@ -46,6 +46,37 @@ async function seed() {
         { userId: 'u4', rating: 4 },
         { userId: 'u5', rating: 5 }
       ]
+    },
+    {
+      name: 'Bluetooth Speaker',
+      price: 49.99,
+      category: 'Electronics',
+      attributes: [
+        { key: 'connectivity',   value: 'Bluetooth 5.0' },
+        { key: 'batteryLife',    value: '12h' },
+        { key: 'waterResistant', value: true }
+      ],
+      reviews: [
+        { userId: 'u6', rating: 4 },
+        { userId: 'u7', rating: 5 },
+        { userId: 'u8', rating: 4 }
+      ]
+    },
+    {
+      name: 'Yoga Mat',
+      schemaVersion: 1,
+      price: 29.99,
+      category: 'Sports',
+      attributes: [
+        { key: 'thickness', value: '6mm' },
+        { key: 'material',  value: 'PVC' },
+        { key: 'nonSlip',   value: true }
+      ],
+      reviews: [
+        { userId: 'u9',  rating: 5 },
+        { userId: 'u10', rating: 4 },
+        { userId: 'u11', rating: 3 }
+      ]
     }
   ];
 
