@@ -22,11 +22,18 @@ For each pattern, follow these steps:
 
 4. **Seed (or migrate) the database**  
 
-   - **Attribute Pattern**, **Computed Pattern**, **Extended Reference Pattern**:  
+   - **Attribute Pattern**, **Extended Reference Pattern**:  
 
      ```bash
      ./seed.sh
      ```  
+
+   - **Computed Pattern**:
+   
+    ```bash
+    ./seed.sh
+    ./add-review.sh
+    ```
 
    - **Schema Versioning Pattern**:  
 
@@ -39,11 +46,9 @@ For each pattern, follow these steps:
 
      ```bash
      ./seed-cart.sh
-     ./seed-invoices.sh
      ```
 
 5. **Open the UI**  
 
    - Products demo: [http://localhost:3000/](http://localhost:3000/)  
    - Cart demo:     [http://localhost:3000/cart](http://localhost:3000/cart)
-   - Invoice demo:  [http://localhost:3001/api/invoices/C12345](http://localhost:3001/api/invoices/C12345)
