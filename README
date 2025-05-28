@@ -22,18 +22,18 @@ For each pattern, follow these steps:
 
 4. **Seed (or migrate) the database**  
 
-   - **Attribute Pattern**, **Computed Pattern**:
+   - **Attribute Pattern**, **Extended Reference Pattern**:  
 
      ```bash
      ./seed.sh
      ```  
 
-   - **Extended Reference Pattern**:
-
-   ```bash
-   ./seed.sh
-   ./add-order.sh
-   ```
+   - **Computed Pattern**:
+   
+    ```bash
+    ./seed.sh
+    ./add-review.sh
+    ```
 
    - **Schema Versioning Pattern**:  
 
